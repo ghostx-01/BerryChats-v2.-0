@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BerryChats</title>
+<style>
+:root{
+  --bg-light:#ece5dd; --header-green:#075e54; --accent:#25d366; --bubble-user:#dcf8c6; --bubble-other:#fff;
+  --text:#222; --dark-bg:#111; --dark-panel:#222; --blue-bg:#e8f0ff; --blue-header:#1e6fd8;
+}
+body{margin:0;font-family:Arial; background:var(--bg-light); color:var(--text);}
+.page{display:none;}
+.auth-container{max-width:400px;margin:40px auto;padding:20px;background:white;border-radius:10px;box-shadow:0 0 15px rgba(0,0,0,0.1);}
+.auth-container input, .auth-container select{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ccc;}
+.auth-container button{width:100%;padding:12px;border:none;border-radius:8px;background:#075e54;color:white;font-size:16px;cursor:pointer;}
+.container{max-width:500px;margin:20px auto;border-radius:10px;display:flex;flex-direction:column;height:90vh;border:1px solid #ccc;background:white;}
+.header{background:var(--header-green); color:white;padding:15px;font-size:20px;font-weight:bold;text-align:center; display:flex; align-items:center; gap:10px;}
+.group-bar{display:flex;overflow-x:auto;background:#128c7e;padding:5px;}
+.group-bar button{flex:none;margin:3px;padding:6px 12px;border-radius:20px;border:none;background:#25d366;color:white;font-weight:bold;cursor:pointer;}
+.chat-area{flex:1;padding:10px;overflow-y:auto;background:#ece5dd;display:flex;flex-direction:column;}
+.msg{max-width:75%;padding:10px 14px;margin-bottom:10px;border-radius:18px;font-size:14px;line-height:1.4;word-wrap:break-word; position: relative; cursor:pointer;}
+.user{align-self:flex-end;background:var(--bubble-user);}
+.bot{align-self:flex-start;background:var(--bubble-other);}
+.msg .reply{font-size:12px;color:#555;margin-bottom:4px;border-left:2px solid #888;padding-left:6px;}
+.input-area{display:flex;padding:10px;background:#f0f0f0;border-top:1px solid #ccc;}
+.input-area input{flex:1;padding:10px;border-radius:20px;border:1px solid #ccc;outline:none;}
+.input-area button{margin-left:8px;padding:10px 20px;border:none;border-radius:20px;background:#075e54;color:white;font-weight:bold;cursor:pointer;}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:6px;vertical-align:middle;}
+.settings-container{max-width:400px;margin:20px auto;padding:15px;background:white;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,.1);}
+.friends-container, .groups-container{max-width:400px;margin:20px auto;padding:15px;background:white;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,.1);}
+.back-btn{padding:6px 12px;margin-bottom:10px;background:#075e54;color:white;border:none;border-radius:6px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / REGISTER -->
+<div id="loginPage" class="page auth-container">
+<h2>Login</h2>
+<input type="text" id="logPhone" placeholder="Phone Number">
+<input type="password" id="logPass" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<p style="text-align:center;margin-top:10px;">Don't have account? <a href="#" onclick="showRegister()">Register</a></p>
+</div>
+
+<div id="registerPage" class="page auth-container">
+<h2>Create Account</h2>
+<input type="text" id="regName" placeholder="Full Name">
+<input type="text" id="regPhone" placeholder="Phone Number">
+<input type="password" id="regPass" placeholder="Password">
+<input type="text" id="regStatus" placeholder="Status (optional)">
+<input type="file" id="regPic" accept="image/*">
+<button onclick="registerUser()">Register</button>
+<p style="text-align:center;margin-top:10px;">Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<!-- CHAT PAGE -->
+<div id="chatPage" class="page">
+<div class="container">
+    <div class="header">
+        <img id="userPic" src="" style="width:40px;height:40px;border-radius:50%;border:2px solid white;">
+        <span id="headerName">BerryChats</span>
+        <span class="status-dot" id="onlineDot" style="background:green"></span>
+        <button onclick="showSettings()" style="margin-left:auto;padding:6px;border-radius:8px;">⚙</button>
+        <button onclick="showFriends()" style="margin-left:5px;padding:6px;border-radius:8px;">👥</button>
+        <button onclick="showGroups()" style="margin-left:5px;padding:6px;border-radius:8px;">🗂</button>
+    </div>
+    <div class="group-bar" id="groupBar"></div>
+    <div class="chat-area" id="chatArea"></div>
+    <div class="input-area">
+        <input type="text" id="msgInput" placeholder="Type message...">
+        <button onclick="sendMsg()">Send</button>
+        <button onclick="startRecording()">🎤</button>
+    </div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsPage" class="page settings-container">
+<button class="back-btn" onclick="showChat()">← Back</button>
+<h3>Settings</h3>
+<label>Theme:</label>
+<select id="themeSelect" onchange="applyTheme(this.value)">
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+<option value="blue">Blue</option>
+</select>
+<button onclick="logout()" style="background:#ff6b6b;color:white;margin-top:10px;">Logout</button>
+<p style="text-align:center;margin-top:20px;">©2025 Powered by BerrySon</p>
+</div>
+
+<!-- FRIENDS -->
+<div id="friendsPage" class="page friends-container">
+<button class="back-btn" onclick="showChat()">← Back</button>
+<h3>Friends</h3>
+<input type="text" id="friendName" placeholder="Friend Name">
+<input type="text" id="friendPhone" placeholder="Friend Phone">
+<button onclick="addFriend()">Add Friend</button>
+<ul id="friendList"></ul>
+</div>
+
+<!-- GROUPS -->
+<div id="groupsPage" class="page groups-container">
+<button class="back-btn" onclick="showChat()">← Back</button>
+<h3>Groups</h3>
+<input type="text" id="groupName" placeholder="New Group Name">
+<button onclick="createGroup()">Create Group</button>
+<ul id="groupList"></ul>
+</div>
+
+<script>
+/* PAGE CONTROL */
+function showLogin(){showOnly('loginPage');}
+function showRegister(){showOnly('registerPage');}
+function showChat(){showOnly('chatPage');}
+function showSettings(){showOnly('settingsPage');}
+function showFriends(){showOnly('friendsPage'); loadFriends();}
+function showGroups(){showOnly('groupsPage'); loadGroupList();}
+function showOnly(id){['loginPage','registerPage','chatPage','settingsPage','friendsPage','groupsPage'].forEach(p=>document.getElementById(p).style.display=p===id?'block':'none');}
+
+/* REGISTER / LOGIN */
+function registerUser(){
+    let name=document.getElementById("regName").value.trim();
+    let phone=document.getElementById("regPhone").value.trim();
+    let pass=document.getElementById("regPass").value;
+    let status=document.getElementById("regStatus").value;
+    let picFile=document.getElementById("regPic").files[0];
+    if(!name||!phone||!pass){alert("Required fields missing");return;}
+    let reader=new FileReader();
+    reader.onload=function(e){
+        let user={name:name,phone:phone,password:pass,status:status,picture:e.target.result,friends:[]};
+        localStorage.setItem("berryUser",JSON.stringify(user));
+        alert("Account created!"); showLogin();
+    }
+    if(picFile) reader.readAsDataURL(picFile);
+    else reader.onload({target:{result:""}});
+}
+function loginUser(){
+    let phone=document.getElementById("logPhone").value;
+    let pass=document.getElementById("logPass").value;
+    let user=JSON.parse(localStorage.getItem("berryUser"));
+    if(!user){alert("No account");return;}
+    if(user.phone===phone&&user.password===pass){
+        localStorage.setItem("loggedIn","true");
+        startChat(user); showChat();
+        requestNotificationPermission();
+    } else {alert("Wrong phone/password");}
+}
+
+/* THEME */
+function applyTheme(theme){
+    document.body.style.background=theme==="dark"? "#111":theme==="blue"? "#e8f0ff":"#ece5dd";
+    localStorage.setItem("berryTheme",theme);
+}
+
+/* FRIENDS */
+function addFriend(){
+    let name=document.getElementById("friendName").value.trim();
+    let phone=document.getElementById("friendPhone").value.trim();
+    if(!name||!phone){alert("Fill both fields"); return;}
+    let user=JSON.parse(localStorage.getItem("berryUser"));
+    user.friends.push({name:name,phone:phone});
+    localStorage.setItem("berryUser",JSON.stringify(user));
+    document.getElementById("friendName").value="";
+    document.getElementById("friendPhone").value="";
+    loadFriends();
+}
+function loadFriends(){
+    let user=JSON.parse(localStorage.getItem("berryUser"));
+    let list=document.getElementById("friendList"); list.innerHTML="";
+    user.friends.forEach(f=>{ let li=document.createElement("li"); li.textContent=f.name+" ("+f.phone+")"; list.appendChild(li);});
+}
+
+/* GROUPS */
+let groups={"General":[]};
+if(localStorage.getItem("berryGroups")) groups=JSON.parse(localStorage.getItem("berryGroups"));
+function createGroup(){
+    let name=document.getElementById("groupName").value.trim();
+    if(!name){alert("Enter group name"); return;}
+    if(!groups[name]) groups[name]=[];
+    localStorage.setItem("berryGroups",JSON.stringify(groups));
+    document.getElementById("groupName").value="";
+    loadGroupList();
+    loadGroups();
+}
+function loadGroupList(){
+    let ul=document.getElementById("groupList"); ul.innerHTML="";
+    for(const g in groups){ let li=document.createElement("li"); li.textContent=g; ul.appendChild(li);}
+}
+
+/* CHAT SYSTEM */
+let username=""; let currentGroup=null;
+function startChat(user){
+    username=user.name;
+    document.getElementById("headerName").textContent=user.name;
+    document.getElementById("userPic").src=user.picture||"";
+    loadGroups();
+}
+function loadGroups(){
+    const bar=document.getElementById("groupBar"); bar.innerHTML="";
+    for(const g in groups) addGroupButton(g);
+    if(!currentGroup) currentGroup=Object.keys(groups)[0];
+    renderMessages();
+}
+function addGroupButton(name){
+    const bar=document.getElementById("groupBar");
+    if(document.getElementById("btn-"+name)) return;
+    const btn=document.createElement("button"); btn.id="btn-"+name; btn.textContent=name;
+    btn.onclick=()=>{currentGroup=name; renderMessages();}
+    bar.appendChild(btn);
+}
+function renderMessages(){
+    const area=document.getElementById("chatArea"); area.innerHTML="";
+    groups[currentGroup].forEach(m=>{
+        const div=document.createElement("div"); div.className="msg "+(m.user===username?"user":"bot");
+        if(m.audio){div.innerHTML=m.user+": [Voice Note]<br><audio controls src='"+m.audio+"'></audio>";}
+        else if(m.reply) div.innerHTML='<div class="reply">Reply to @'+m.reply+'</div>'+m.text;
+        else div.textContent=m.user+": "+m.text;
+        area.appendChild(div);
+    });
+    area.scrollTop=area.scrollHeight;
+}
+let lastReply=null;
+document.addEventListener("click",e=>{ if(e.target.classList.contains("msg")) lastReply=e.target.textContent.split(":")[0];});
+function sendMsg(){
+    const input=document.getElementById("msgInput"); const msg=input.value.trim(); if(!msg) return;
+    let reply=null; if(lastReply){reply=lastReply; lastReply=null;}
+    const m={user:username,text:msg,reply:reply}; groups[currentGroup].push(m);
+    localStorage.setItem("berryGroups",JSON.stringify(groups)); renderMessages(); input.value="";
+    notifyUser("New message from "+username,msg);
+}
+
+/* VOICE NOTES */
+let recorder=null,audioChunks=[];
+function startRecording(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Recording not supported");return;}
+    if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+        recorder=new MediaRecorder(stream); audioChunks=[];
+        recorder.ondataavailable=e=>audioChunks.push(e.data);
+        recorder.onstop=async()=>{
+            const blob=new Blob(audioChunks,{type:"audio/webm"});
+            const url=URL.createObjectURL(blob);
+            groups[currentGroup].push({user:username,text:"[Voice Note]",audio:url});
+            localStorage.setItem("berryGroups",JSON.stringify(groups)); renderMessages();
+        }
+        recorder.start();
+    });
+}
+
+/* PUSH NOTIFICATIONS */
+function requestNotificationPermission(){
+    if("Notification" in window) Notification.requestPermission();
+}
+function notifyUser(title,msg){
+    if("Notification" in window&&Notification.permission==="granted") new Notification(title,{body:msg});
+}
+
+/* LOGOUT */
+function logout(){localStorage.setItem("loggedIn","false");showLogin();}
+
+/* AUTO LOGIN */
+if(localStorage.getItem("loggedIn")==="true"){let user=JSON.parse(localStorage.getItem("berryUser")); startChat(user); showChat();}
+else showLogin();
+</script>
+</body>
+  </html>
